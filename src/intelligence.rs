@@ -230,6 +230,20 @@ mod tests {
     }
 
     #[test]
+    fn dependency_explanation_preserves_unrelated_warnings() {
+        let mismatch = warning("dependencies", crate::MISSING_FROM_LOCKFILE);
+        let runtime = Finding {
+            detail: "Neither python3 nor python could be executed successfully.".into(),
+            recommendation: "Install Python and ensure it is available in PATH.".into(),
+            ..warning("runtime", "Python runtime not detected")
+        };
+
+        let explanation = dependency_explanation(&[&mismatch, &runtime]).unwrap();
+        assert!(explanation.contains(&runtime.detail));
+        assert!(explanation.contains(&runtime.recommendation));
+    }
+
+    #[test]
     fn unrelated_dependency_warnings_do_not_trigger_the_fallback() {
         let other = warning("dependencies", "Declared npm packages are missing locally");
         assert!(dependency_explanation(&[&other]).is_none());
